@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIGuide - AI工具导航</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 配置Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF',
+            secondary: '#722ED1',
+            accent: '#0FC6C2',
+            dark: '#1D2129',
+            light: '#F2F3F5'
+          },
+          fontFamily: {
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-hover {
+        @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+      }
+      .search-focus {
+        @apply focus:ring-2 focus:ring-primary/50 focus:border-primary;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-inter bg-gray-50 text-dark">
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md shadow-sm transition-all duration-300">
+    <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+      <!-- 网站名称 -->
+      <div class="flex items-center mb-4 md:mb-0">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white mr-3">
+          <i class="fa fa-compass text-xl"></i>
+        </div>
+        <h1 class="text-[clamp(1.5rem,3vw,2rem)] font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+          AIGuide
+        </h1>
+      </div>
+      
+      <!-- 搜索框 -->
+      <div class="w-full md:w-auto relative">
+        <div class="relative w-full md:w-80 lg:w-96">
+          <input 
+            type="text" 
+            id="search-input"
+            placeholder="搜索AI工具..." 
+            class="w-full pl-10 pr-4 py-2 rounded-full border border-gray-200 search-focus outline-none transition-all"
+          >
+          <i class="fa fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        </div>
+        
+        <!-- 搜索结果 -->
+        <div id="search-results" class="absolute left-0 right-0 mt-2 bg-white rounded-lg shadow-lg overflow-hidden z-50 hidden max-h-96 overflow-y-auto">
+          <!-- 搜索结果将通过JavaScript动态填充 -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8">
+    <!-- 网站简介 -->
+    <section class="text-center mb-12 max-w-3xl mx-auto">
+      <h2 class="text-[clamp(1.25rem,2vw,1.75rem)] font-bold mb-4">发现最优质的AI工具集合</h2>
+      <p class="text-gray-600 text-lg">
+        AIGuide 汇集了当今最实用、最前沿的人工智能工具，帮助你轻松找到适合的AI解决方案，提升工作效率与创造力。
+      </p>
+    </section>
+    
+    <!-- 分类标签 -->
+    <section class="mb-10 overflow-x-auto pb-2">
+      <div class="flex space-x-2 min-w-max">
+        <button class="category-btn bg-primary text-white px-4 py-2 rounded-full text-sm font-medium">
+          全部工具
+        </button>
+        <button class="category-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors">
+          内容创作
+        </button>
+        <button class="category-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors">
+          图像生成
+        </button>
+        <button class="category-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors">
+          编程辅助
+        </button>
+        <button class="category-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors">
+          数据分析
+        </button>
+        <button class="category-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors">
+          学习教育
+        </button>
+        <button class="category-btn bg-white text-gray-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors">
+          商业智能
+        </button>
+      </div>
+    </section>
+    
+    <!-- AI工具链接网格 -->
+    <section class="mb-16">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- AI工具卡片将通过JavaScript动态生成 -->
+      </div>
+      
+      <!-- 加载状态 -->
+      <div id="loading" class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary mb-4"></div>
+        <p class="text-gray-500">加载AI工具中...</p>
+      </div>
+      
+      <!-- 无结果状态 -->
+      <div id="no-results" class="text-center py-12 hidden">
+        <i class="fa fa-search text-gray-300 text-5xl mb-4"></i>
+        <p class="text-gray-500">未找到匹配的AI工具</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-white border-t border-gray-200 py-8">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-6 md:mb-0">
+          <div class="flex items-center">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white mr-2">
+              <i class="fa fa-compass"></i>
+            </div>
+            <span class="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+              AIGuide
+            </span>
+          </div>
+          <p class="text-gray-500 text-sm mt-2">最全面的AI工具导航平台</p>
+        </div>
+        
+        <div class="text-gray-500 text-sm">
+          &copy; 2023 AIGuide. 发现AI的无限可能。
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // AI工具数据
+    const aiTools = [
+      {
+        name: "ChatGPT",
+        description: "OpenAI开发的强大对话AI，可用于各种自然语言任务",
+        url: "https://chat.openai.com",
+        category: "内容创作",
+        icon: "fa-comments"
+      },
+      {
+        name: "MidJourney",
+        description: "生成高质量图像的AI工具，通过文本描述创建视觉内容",
+        url: "https://www.midjourney.com",
+        category: "图像生成",
+        icon: "fa-image"
+      },
+      {
+        name: "GitHub Copilot",
+        description: "AI编程助手，实时提供代码建议和自动完成功能",
+        url: "https://github.com/features/copilot",
+        category: "编程辅助",
+        icon: "fa-code"
+      },
+      {
+        name: "DALL-E",
+        description: "OpenAI的图像生成工具，将文字描述转换为逼真图像",
+        url: "https://labs.openai.com",
+        category: "图像生成",
+        icon: "fa-paint-brush"
+      },
+      {
+        name: "Claude",
+        description: "Anthropic开发的AI助手，擅长处理长文本和复杂指令",
+        url: "https://www.anthropic.com",
+        category: "内容创作",
+        icon: "fa-robot"
+      },
+      {
+        name: "Tableau AI",
+        description: "将AI与数据分析结合，自动发现数据洞察",
+        url: "https://www.tableau.com",
+        category: "数据分析",
+        icon: "fa-bar-chart"
+      },
+      {
+        name: "Duolingo Max",
+        description: "AI驱动的语言学习助手，提供个性化语言练习",
+        url: "https://www.duolingo.com",
+        category: "学习教育",
+        icon: "fa-graduation-cap"
+      },
+      {
+        name: "Jasper",
+        description: "AI内容生成平台，适合营销文案、博客和社交媒体内容",
+        url: "https://www.jasper.ai",
+        category: "内容创作",
+        icon: "fa-pencil"
+      },
+      {
+        name: "CodeLlama",
+        description: "Meta的开源AI编程助手，支持多种编程语言",
+        url: "https://ai.meta.com/resources/models-and-libraries/codellama",
+        category: "编程辅助",
+        icon: "fa-code-fork"
+      },
+      {
+        name: "Canva AI",
+        description: "集成AI功能的设计平台，简化创意设计流程",
+        url: "https://www.canva.com",
+        category: "图像生成",
+        icon: "fa-picture-o"
+      },
+      {
+        name: "Power BI AI",
+        description: "AI增强的商业智能工具，帮助分析和可视化数据",
+        url: "https://powerbi.microsoft.com",
+        category: "商业智能",
+        icon: "fa-line-chart"
+      },
+      {
+        name: "Wolfram Alpha",
+        description: "计算知识引擎，提供准确的数学和科学问题解答",
+        url: "https://www.wolframalpha.com",
+        category: "学习教育",
+        icon: "fa-calculator"
+      }
+    ];
+
+    // DOM元素
+    const toolGrid = document.querySelector('.grid');
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    const loadingIndicator = document.getElementById('loading');
+    const noResultsIndicator = document.getElementById('no-results');
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    
+    // 初始加载所有AI工具
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTools(aiTools);
+      
+      // 为搜索框添加事件监听
+      searchInput.addEventListener('input', handleSearch);
+      searchInput.addEventListener('focus', showResultsIfNotEmpty);
+      document.addEventListener('click', hideResultsOnOutsideClick);
+      
+      // 为分类按钮添加事件监听
+      categoryButtons.forEach(button => {
+        button.addEventListener('click', handleCategoryChange);
+      });
+    });
+    
+    // 渲染工具卡片
+    function renderTools(tools) {
+      // 显示加载状态
+      loadingIndicator.classList.remove('hidden');
+      toolGrid.innerHTML = '';
+      noResultsIndicator.classList.add('hidden');
+      
+      // 模拟加载延迟
+      setTimeout(() => {
+        if (tools.length === 0) {
+          // 没有结果
+          noResultsIndicator.classList.remove('hidden');
+          loadingIndicator.classList.add('hidden');
+          return;
+        }
+        
+        // 生成工具卡片
+        tools.forEach(tool => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-xl shadow-sm p-6 card-hover border border-gray-100';
+          card.innerHTML = `
+            <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4">
+              <i class="fa ${tool.icon} text-xl"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-2">${tool.name}</h3>
+            <p class="text-gray-600 text-sm mb-4 line-clamp-2">${tool.description}</p>
+            <div class="flex items-center text-primary text-sm font-medium">
+              <span>访问网站</span>
+              <i class="fa fa-arrow-right ml-2 text-xs"></i>
+            </div>
+            <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="absolute inset-0 w-full h-full"></a>
+          `;
+          card.setAttribute('data-category', tool.category);
+          toolGrid.appendChild(card);
+        });
+        
+        // 隐藏加载状态
+        loadingIndicator.classList.add('hidden');
+      }, 600);
+    }
+    
+    // 处理搜索
+    function handleSearch() {
+      const query = searchInput.value.toLowerCase().trim();
+      
+      if (query === '') {
+        searchResults.classList.add('hidden');
+        renderTools(aiTools);
+        return;
+      }
+      
+      // 过滤匹配的工具
+      const matchedTools = aiTools.filter(tool => 
+        tool.name.toLowerCase().includes(query) || 
+        tool.description.toLowerCase().includes(query) ||
+        tool.category.toLowerCase().includes(query)
+      );
+      
+      // 显示搜索结果
+      displaySearchResults(matchedTools);
+    }
+    
+    // 显示搜索结果
+    function displaySearchResults(tools) {
+      searchResults.innerHTML = '';
+      
+      if (tools.length === 0) {
+        searchResults.innerHTML = `
+          <div class="p-4 text-gray-500 text-center">
+            没有找到匹配的工具
+          </div>
+        `;
+      } else {
+        tools.forEach(tool => {
+          const resultItem = document.createElement('div');
+          resultItem.className = 'p-4 hover:bg-gray-50 transition-colors cursor-pointer';
+          resultItem.innerHTML = `
+            <div class="flex items-start">
+              <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary mr-3 mt-0.5 flex-shrink-0">
+                <i class="fa ${tool.icon}"></i>
+              </div>
+              <div>
+                <h4 class="font-medium">${tool.name}</h4>
+                <p class="text-sm text-gray-500 mt-1 line-clamp-1">${tool.description}</p>
+                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full mt-2 inline-block">${tool.category}</span>
+              </div>
+            </div>
+          `;
+          
+          // 点击搜索结果跳转到对应网站
+          resultItem.addEventListener('click', () => {
+            window.open(tool.url, '_blank', 'noopener noreferrer');
+            searchResults.classList.add('hidden');
+            searchInput.value = '';
+          });
+          
+          searchResults.appendChild(resultItem);
+        });
+      }
+      
+      searchResults.classList.remove('hidden');
+    }
+    
+    // 如果搜索框不为空，显示结果
+    function showResultsIfNotEmpty() {
+      if (searchInput.value.trim() !== '') {
+        handleSearch();
+      }
+    }
+    
+    // 点击外部隐藏搜索结果
+    function hideResultsOnOutsideClick(event) {
+      if (!searchInput.contains(event.target) && !searchResults.contains(event.target)) {
+        searchResults.classList.add('hidden');
+      }
+    }
+    
+    // 处理分类切换
+    function handleCategoryChange(event) {
+      // 更新按钮样式
+      categoryButtons.forEach(btn => {
+        btn.classList.remove('bg-primary', 'text-white');
+        btn.classList.add('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+      });
+      
+      event.target.classList.remove('bg-white', 'text-gray-700', 'hover:bg-gray-100');
+      event.target.classList.add('bg-primary', 'text-white');
+      
+      const category = event.target.textContent.trim();
+      
+      // 过滤工具
+      if (category === '全部工具') {
+        renderTools(aiTools);
+      } else {
+        const filteredTools = aiTools.filter(tool => tool.category === category);
+        renderTools(filteredTools);
+      }
+    }
+    
+    // 滚动时改变导航栏样式
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      if (window.scrollY > 10) {
+        header.classList.add('py-2', 'shadow');
+        header.classList.remove('py-4');
+      } else {
+        header.classList.add('py-4');
+        header.classList.remove('py-2', 'shadow');
+      }
+    });
+  </script>
+</body>
+</html>
